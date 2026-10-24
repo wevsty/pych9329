@@ -1,16 +1,21 @@
 [project]
 name = "pych9329"
-version = "0.1.7"
+version = "0.1.8"
 description = "Python module to control the ch9329"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [
     { name = "wevsty", email = "ty@wevs.org" }
 ]
 classifiers = [
+    "License :: OSI Approved :: MIT License",
     "Topic :: Software Development :: Libraries",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 
 dependencies = [
