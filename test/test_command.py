@@ -19,16 +19,24 @@ class TestChipCommand:
         serial_object.write = mocker.patch.object(
             serial_object, "write", return_value=None
         )
+        serial_object.flush = mocker.patch.object(
+            serial_object, "flush", return_value=None
+        )
         send_command_reset(serial_object)
         serial_object.write.assert_called_once_with(b"\x57\xab\x00\x0f\x00\x11")
+        serial_object.flush.assert_called_once_with()
 
     def test_chip_command_restore_factory(self, mocker):
         serial_object = Serial()
         serial_object.write = mocker.patch.object(
             serial_object, "write", return_value=None
         )
+        serial_object.flush = mocker.patch.object(
+            serial_object, "flush", return_value=None
+        )
         send_command_restore_factory_config(serial_object)
         serial_object.write.assert_called_once_with(b"\x57\xab\x00\x0c\x00\x0e")
+        serial_object.flush.assert_called_once_with()
 
     def test_chip_command_chip_parameters(self, mocker, shared_datadir):
         get_parameters_read_packet_data = self.load_shared_data(
@@ -47,6 +55,9 @@ class TestChipCommand:
         )
         serial_object.read = mocker.patch.object(
             serial_object, "read", return_value=get_parameters_read_packet_data
+        )
+        serial_object.readall = mocker.patch.object(
+            serial_object, "readall", return_value=b""
         )
         serial_object.flush = mocker.patch.object(
             serial_object, "flush", return_value=None
