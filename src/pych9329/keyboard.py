@@ -8,6 +8,7 @@ from typing import Tuple
 
 from serial import Serial
 
+import pych9329.exceptions as exceptions
 import pych9329.frame_utils as frame_utils
 from pych9329.hid_code_map import HID_CODE_MAP
 
@@ -67,7 +68,7 @@ def receive_indicator_status(serial_object: Serial) -> Tuple[bool, Dict[str, boo
     reply_data = data_frame.get_data()
     # 获取USB连接状态
     usb_connect_status: bytes = reply_data[1:2]
-    if usb_connect_status == b"0x00":
+    if usb_connect_status == b"\x00":
         result_dict["usb_connect_status"] = False
     else:
         result_dict["usb_connect_status"] = True
@@ -114,7 +115,7 @@ def send_general_data(
     modifier_value: int = 0x00
     for key_name in modifiers:
         if key_name not in MODIFIER_KEY_NAME_MAP:
-            raise InvalidModifierKey(key_name)
+            raise exceptions.InvalidModifierKey(key_name)
         modifier_value |= MODIFIER_KEY_NAME_MAP[key_name]
     data += modifier_value.to_bytes(1, byteorder="little")
 
@@ -125,7 +126,7 @@ def send_general_data(
     # we can press upto 6 buttons
     for key in key_tuple:
         if key not in HID_CODE_MAP:
-            raise InvalidKey(key)
+            raise exceptions.InvalidKey(key)
         hid_code, _ = HID_CODE_MAP[key]
         data += hid_code
 
@@ -149,14 +150,16 @@ def trigger(
     modifiers: Optional[List[str]] = None,
 ) -> None:
     trigger_keys = keys.copy()
-    trigger_modifiers = modifiers.copy()
+    trigger_modifiers = list(modifiers or [])
     trigger_keys = deduplicate_list(trigger_keys)
     trigger_modifiers = deduplicate_list(trigger_modifiers)
     # Supports press to 6 normal buttons at the same time
     if len(trigger_keys) > 6:
-        raise TooManyKeys("CH9329 supports maximum of 6 keys to be pressed at once.")
+        raise exceptions.TooManyKeys(
+            "CH9329 supports maximum of 6 keys to be pressed at once."
+        )
     if len(trigger_modifiers) > 8:
-        raise TooManyKeys(
+        raise exceptions.TooManyKeys(
             "CH9329 supports maximum of 8 control keys to be pressed at once."
         )
     # if len(keys) < 6, add empty keys
@@ -186,7 +189,7 @@ def press(
     else:
         modifiers_copy = []
     if key not in HID_CODE_MAP:
-        raise InvalidKey(key)
+        raise exceptions.InvalidKey(key)
     _, shift = HID_CODE_MAP[key]
     if shift:
         modifiers_copy.append("shift")

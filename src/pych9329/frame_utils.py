@@ -78,21 +78,20 @@ class DataFrame:
 
     def parse_frame(self, buffer: bytes) -> bool:
         header_size = 5
-        parse_result = False
         buffer_length = len(buffer)
         if buffer_length < header_size:
-            return parse_result
+            return False
+        if buffer[0:2] != b"\x57\xab":
+            return False
         frame_length = self.calc_frame_length(buffer)
         if buffer_length < frame_length:
-            return parse_result
+            return False
         data_length = self.get_data_length()
-        if data_length >= 0:
-            self.DATA = buffer[header_size : header_size + data_length]
-            _checksum = buffer[
-                header_size + data_length : header_size + data_length + 1
-            ]
-            parse_result = True
-        return parse_result
+        self.DATA = buffer[header_size : header_size + data_length]
+        checksum = buffer[header_size + data_length : header_size + data_length + 1]
+        if checksum[0] != self.calc_checksum():
+            return False
+        return True
 
 
 if __name__ == "__main__":

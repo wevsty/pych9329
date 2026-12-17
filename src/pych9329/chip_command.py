@@ -19,12 +19,13 @@ class ChipParameter(Structure):
         ("<H", "usb_pid"),
         (">H", "keyboard_upload_interval"),
         (">H", "keyboard_release_delay"),
-        (">H", "keyboard_auto_enter_flag"),
+        ("B", "keyboard_auto_enter_flag"),
         ("4s", "keyboard_enter_data_1"),
         ("4s", "keyboard_enter_data_2"),
         ("4s", "keyboard_filtering_start"),
+        ("4s", "keyboard_filtering_end"),
         ("c", "usb_string_descriptor_flag"),
-        ("4s", "keyboard_fast_upload_flag"),
+        ("B", "keyboard_fast_upload_flag"),
         ("12s", "reserve_01"),
     ]
 
@@ -118,7 +119,7 @@ def set_usb_string_info(
 ) -> bool:
     info_data = string_info.encode("utf-8")
     if len(info_data) > 23:
-        raise InvalidStringLength("string too long")
+        raise exceptions.InvalidStringLength("string too long")
     data_buffer = (
         sub_command + int.to_bytes(len(info_data), byteorder="big") + info_data
     )
