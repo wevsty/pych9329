@@ -66,6 +66,8 @@ def receive_indicator_status(serial_object: Serial) -> Tuple[bool, Dict[str, boo
     if parse_result is False:
         return result_value, result_dict
     reply_data = data_frame.get_data()
+    if data_frame.CMD != b"\x81" or len(reply_data) < 3:
+        return result_value, result_dict
     # 获取USB连接状态
     usb_connect_status: bytes = reply_data[1:2]
     if usb_connect_status == b"\x00":
@@ -149,7 +151,7 @@ def trigger(
     keys: list[str],
     modifiers: Optional[List[str]] = None,
 ) -> None:
-    trigger_keys = keys.copy()
+    trigger_keys = list(keys)
     trigger_modifiers = list(modifiers or [])
     trigger_keys = deduplicate_list(trigger_keys)
     trigger_modifiers = deduplicate_list(trigger_modifiers)
@@ -182,12 +184,7 @@ def trigger(
 def press(
     serial_object: Serial, key: str, modifiers: Optional[List[str]] = None
 ) -> None:
-    if modifiers is None:
-        modifiers_copy = []
-    elif isinstance(modifiers, list):
-        modifiers_copy = modifiers.copy()
-    else:
-        modifiers_copy = []
+    modifiers_copy = list(modifiers or [])
     if key not in HID_CODE_MAP:
         raise exceptions.InvalidKey(key)
     _, shift = HID_CODE_MAP[key]

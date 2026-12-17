@@ -54,13 +54,21 @@ def send_absolute_data(
     y_max: int = 1080,
     wheel_value: int = 0,
 ) -> None:
-    if not check_integer_range(x_max, 0, 4096):
+    if not check_integer_range(x_max, 1, 4096):
         raise exceptions.InvalidCoordinateValue(
-            "Max coordinate value should be between 0 and 4096"
+            "Max coordinate value should be between 1 and 4096"
         )
-    if not check_integer_range(y_max, 0, 4096):
+    if not check_integer_range(y_max, 1, 4096):
         raise exceptions.InvalidCoordinateValue(
-            "Max coordinate value should be between 0 and 4096"
+            "Max coordinate value should be between 1 and 4096"
+        )
+    if not check_integer_range(x, 0, x_max):
+        raise exceptions.InvalidCoordinateValue(
+            "Coordinate value should be between 0 and %d" % x_max
+        )
+    if not check_integer_range(y, 0, y_max):
+        raise exceptions.InvalidCoordinateValue(
+            "Coordinate value should be between 0 and %d" % y_max
         )
     data_frame = frame_utils.DataFrame(
         b"\x57\xab",
@@ -89,11 +97,12 @@ def send_absolute_data(
     # 0x01-0x7F, means scroll up
     # 0x81-0xFF, means scroll down
     if not check_integer_range(wheel_value, -128, 127):
-        raise exceptions.InvalidWheelValue("Wheel value should be between -127 and 128")
+        raise exceptions.InvalidWheelValue("Wheel value should be between -128 and 127")
     buffer += wheel_value.to_bytes(1, byteorder="little", signed=True)
     data_frame.set_data(buffer)
     request_packet = data_frame.create_frame()
     serial_object.write(request_packet)
+    serial_object.flush()
 
 
 def send_relative_data(
@@ -118,24 +127,25 @@ def send_relative_data(
     # x value
     if not check_integer_range(x, -128, 127):
         raise exceptions.InvalidCoordinateValue(
-            "Coordinate value should be between -127 and 128"
+            "Coordinate value should be between -128 and 127"
         )
     buffer += x.to_bytes(1, byteorder="little", signed=True)
     # y value
     if not check_integer_range(y, -128, 127):
         raise exceptions.InvalidCoordinateValue(
-            "Coordinate value should be between -127 and 128"
+            "Coordinate value should be between -128 and 127"
         )
     buffer += y.to_bytes(1, byteorder="little", signed=True)
 
     # wheel value
     if not check_integer_range(wheel_value, -128, 127):
-        raise exceptions.InvalidWheelValue("Wheel value should be between -127 and 128")
+        raise exceptions.InvalidWheelValue("Wheel value should be between -128 and 127")
     buffer += wheel_value.to_bytes(1, byteorder="little", signed=True)
 
     data_frame.set_data(buffer)
     request_packet = data_frame.create_frame()
     serial_object.write(request_packet)
+    serial_object.flush()
 
 
 def move(

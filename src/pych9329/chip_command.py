@@ -40,6 +40,7 @@ def get_chip_parameters(serial_object: Serial) -> ChipParameter:
         b"",
     )
     request_packet = data_frame.create_frame()
+    serial_object.readall()
     serial_object.write(request_packet)
     serial_object.flush()
     # Reply frame should be 56 bytes
@@ -47,6 +48,8 @@ def get_chip_parameters(serial_object: Serial) -> ChipParameter:
     reply_buffer = serial_object.read(reply_length)
     result = data_frame.parse_frame(reply_buffer)
     if result is False:
+        raise exceptions.ProtocolError("parser buffer error")
+    if data_frame.CMD != b"\x88" or data_frame.get_data_length() != 50:
         raise exceptions.ProtocolError("parser buffer error")
     chip_parameter = ChipParameter.from_buffer(data_frame.get_data())
     return chip_parameter
@@ -65,6 +68,7 @@ def set_chip_parameters(serial_object: Serial, parameter: ChipParameter) -> bool
     )
     data_frame.set_data(parameter_buffer)
     request_packet = data_frame.create_frame()
+    serial_object.readall()
     serial_object.write(request_packet)
     serial_object.flush()
     # Reply frame should be 7 bytes
@@ -74,7 +78,10 @@ def set_chip_parameters(serial_object: Serial, parameter: ChipParameter) -> bool
     if result is False:
         raise exceptions.ProtocolError("parser buffer error")
     reply_data = data_frame.get_data()
-    if reply_data == frame_utils.DataFrameStatus.SUCCESS.value:
+    if (
+        data_frame.CMD == b"\x89"
+        and reply_data == frame_utils.DataFrameStatus.SUCCESS.value
+    ):
         return True
     return False
 
@@ -101,7 +108,7 @@ def get_usb_string_info(serial_object: Serial, sub_command: bytes) -> str:
     result = data_frame.parse_frame(reply_buffer)
     if result is False:
         raise exceptions.ProtocolError("parser buffer error")
-    if data_frame.get_data_length() < 2:
+    if data_frame.CMD != b"\x8a" or data_frame.get_data_length() < 2:
         raise exceptions.ProtocolError("parser buffer error")
     data_buffer = data_frame.get_data()
     # string_length = data_buffer[1]
@@ -140,7 +147,10 @@ def set_usb_string_info(
     if result is False:
         raise exceptions.ProtocolError("parser buffer error")
     reply_data = data_frame.get_data()
-    if reply_data == frame_utils.DataFrameStatus.SUCCESS.value:
+    if (
+        data_frame.CMD == b"\x8b"
+        and reply_data == frame_utils.DataFrameStatus.SUCCESS.value
+    ):
         return True
     return False
 
@@ -185,6 +195,7 @@ def send_command_reset(serial_object: Serial) -> None:
     )
     request_packet = data_frame.create_frame()
     serial_object.write(request_packet)
+    serial_object.flush()
 
 
 def send_command_restore_factory_config(serial_object: Serial) -> None:
@@ -197,6 +208,7 @@ def send_command_restore_factory_config(serial_object: Serial) -> None:
     )
     request_packet = data_frame.create_frame()
     serial_object.write(request_packet)
+    serial_object.flush()
 
 
 if __name__ == "__main__":
