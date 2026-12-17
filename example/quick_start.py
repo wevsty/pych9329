@@ -13,7 +13,8 @@ def main():
     # Receive the keyboard lock status
     result, kb_status = keyboard.receive_indicator_status(ser)
     if result:
-        # {'usb_connect_status': True, 'num_lock': True, 'caps_lock': False, 'scroll_lock': False}
+        # {'usb_connect_status': True, 'num_lock': True,
+        #  'caps_lock': False, 'scroll_lock': False}
         print(kb_status)
         # Automatically turn off caps_lock
         if kb_status["caps_lock"]:
@@ -21,9 +22,11 @@ def main():
 
     # Click the "Win + D" key combination
     # First press the 2 buttons at the same time
-    # For optional parameters of modifiers, please refer to keyboard.MODIFIER_KEY_NAME_MAP
+    # For optional parameters of modifiers, please refer to
+    # keyboard.MODIFIER_KEY_NAME_MAP
     keyboard.trigger(ser, ["D"], ["win"])
-    # Usually there is a 10 millisecond interval between pressing a key and popping it up.
+    # Usually there is a 10 millisecond interval between pressing a key
+    # and popping it up.
     # Simulate this behavior with sleep
     time.sleep(0.1)
     # Pop up all keys
